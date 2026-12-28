@@ -1,0 +1,13 @@
+# Sample stamp. The stamp is required for every project that applies the template.
+# The project chooses the file name .<name>rules.yml, where <name> is their last name or any name they want.
+# .mosterrules.yml is the name for Moster. Copy this sample to the project root under the chosen name.
+# Add biome under adapters only when the Biome adapter is chosen.
+template: mosterful/mosterrules
+template_version: v202612.53.4
+applied: YYYY-MM-DD
+git_flow: github
+adapters:
+  - devbot
+  - protected-rules
+addons: []
+core_changes: []

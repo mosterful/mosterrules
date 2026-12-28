@@ -1,0 +1,15 @@
+{
+	"$schema": "https://biomejs.dev/schemas/2.6.6/schema.json",
+	"files": {
+		"includes": ["**/*.md"]
+	},
+	"markdown": {
+		"parser": {
+			"frontmatter": true
+		},
+		"formatter": {
+			"enabled": true
+		},
+		"analyzeEmbeds": true
+	}
+}
