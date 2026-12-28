@@ -1,6 +1,6 @@
 # mosterrules
 
-Every repo. Any agent. My standards.
+Every repo. Any agent. Mosterful standards.
 
 Agent-agnostic engineering standards. The same rules hold for any agent, editor, or platform.
 

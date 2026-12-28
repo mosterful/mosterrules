@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Open a pull request as the moster-dev GitHub App.
+# Open a pull request as the mosterful-dev GitHub App.
 # Usage: scripts/open-pr.sh <head> <base> <title> [body]
 set -euo pipefail
 set +x
@@ -20,12 +20,12 @@ if [[ -z "$head_ref" || -z "$base_ref" || -z "$title" ]]; then
   usage
 fi
 
-if [[ -z "${MOSTER_DEV_APP_ID:-}" ]]; then
-  echo "error: MOSTER_DEV_APP_ID is not set" >&2
+if [[ -z "${MOSTERFUL_DEV_APP_ID:-}" ]]; then
+  echo "error: MOSTERFUL_DEV_APP_ID is not set" >&2
   exit 1
 fi
-if [[ -z "${MOSTER_DEV_PRIVATE_KEY_B64:-}" ]]; then
-  echo "error: MOSTER_DEV_PRIVATE_KEY_B64 is not set" >&2
+if [[ -z "${MOSTERFUL_DEV_PRIVATE_KEY_B64:-}" ]]; then
+  echo "error: MOSTERFUL_DEV_PRIVATE_KEY_B64 is not set" >&2
   exit 1
 fi
 
@@ -57,15 +57,15 @@ fi
 key=$(mktemp)
 chmod 600 "$key"
 trap 'rm -f "$key"' EXIT
-printf %s "$MOSTER_DEV_PRIVATE_KEY_B64" | openssl base64 -d -A > "$key"
+printf %s "$MOSTERFUL_DEV_PRIVATE_KEY_B64" | openssl base64 -d -A > "$key"
 if ! openssl rsa -check -noout -in "$key" >/dev/null 2>&1; then
-  echo "error: MOSTER_DEV_PRIVATE_KEY_B64 is not a valid RSA private key" >&2
+  echo "error: MOSTERFUL_DEV_PRIVATE_KEY_B64 is not a valid RSA private key" >&2
   exit 1
 fi
 
 now=$(date +%s)
 hdr=$(printf '%s' '{"alg":"RS256","typ":"JWT"}' | b64url)
-pay=$(printf '{"iat":%d,"exp":%d,"iss":"%s"}' "$((now - 60))" "$((now + 540))" "$MOSTER_DEV_APP_ID" | b64url)
+pay=$(printf '{"iat":%d,"exp":%d,"iss":"%s"}' "$((now - 60))" "$((now + 540))" "$MOSTERFUL_DEV_APP_ID" | b64url)
 sig=$(printf '%s.%s' "$hdr" "$pay" | openssl dgst -sha256 -sign "$key" | b64url)
 jwt=${hdr}.${pay}.${sig}
 unset sig

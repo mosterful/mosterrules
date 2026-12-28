@@ -1,6 +1,6 @@
 Push your branch, then run `scripts/open-pr.sh <branch> qa "<title>" "<body>"`. Don't use Cursor's create-PR action.
 
-`MOSTER_DEV_APP_ID` and `MOSTER_DEV_PRIVATE_KEY_B64` must be set.
+`MOSTERFUL_DEV_APP_ID` and `MOSTERFUL_DEV_PRIVATE_KEY_B64` must be set.
 
 How to set up that GitHub App is in `rules/agentic/devbot.md`.
 
@@ -14,4 +14,4 @@ A portable rule change is mirrored into `template/` in the same pull request.
 
 ## Git flow
 
-This repo uses `rules/gitflow/skullcandy.md`. Feature branches are cut from `qa` and pull requests target `qa`. A release is a `qa` -> `master` pull request.
+This repo uses `rules/gitflow/skullcandy.md`. Feature branches are cut from `qa` and pull requests target `qa`. A release is a `qa` -> `main` pull request.
