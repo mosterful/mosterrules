@@ -11,7 +11,7 @@ Agent-agnostic engineering standards. The same rules hold for any agent, editor,
 - **First principles.** State the goal before naming a tool, separate facts from assumptions, and take the smallest version that does the job. [First principles](rules/agentic/first-principles.md).
 - **LLM Wiki Harness.** How agents capture, synthesize, search, version, and audit a personal LLM Wiki, where one agent may hold the Capturer and Curator roles, the Auditor stays read-only, with a human-gated learnings pipeline, local-only history, and QA. [LLM Wiki Harness](rules/agentic/llm-wiki-harness.md).
 - **Git flows.** [GitHub Flow](rules/gitflow/github.md) for one long-lived branch. [Project GIT Flow](rules/gitflow/skullcandy.md) when the project keeps a `qa` branch.
-- **Protected rules.** The branch ruleset template. **Protected rules** targets the default branch: deletions and force pushes are blocked, commits are signed, and a merge needs one approval, code owner review, resolved conversations, the Biome check, and a merge commit. **QA rules** targets `qa` with 0 required human approvals. A low-risk merge needs green CI, a passing `high-risk-path-gate`, and a clean code review by a reviewing agent or lead. High-risk paths on `qa` and `qa` -> `master` releases require the repository owner's human approval. [Protected rules](rules/github/ruleset.md).
+- **Protected rules.** The branch ruleset template. **Protected rules** targets the default branch: deletions and force pushes are blocked, commits are signed, and a merge needs one approval, code owner review, resolved conversations, the Biome check, and a merge commit. **QA rules** targets `qa` with 0 required human approvals. A low-risk merge needs green CI, a passing `high-risk-path-gate`, and a clean code review by a reviewing agent or lead. High-risk paths on `qa` and `qa` -> `main` releases require the repository owner's human approval. [Protected rules](rules/github/ruleset.md).
 - **Biome.** The configuration and the workflow, including the reusable workflow, and which status check to require. [Biome](rules/github/biome.md).
 - **Date version.** Any version is `vYYYYMM.WW.N`: `v`, the ISO week-numbering year, that week's Thursday month, the ISO week, and an iteration. [Date version](rules/versioning/date.md).
 
@@ -48,7 +48,7 @@ Any repository can call the workflow when the repository that holds it is public
 
 ## Release
 
-This repository uses [Project GIT Flow](rules/gitflow/skullcandy.md). `master` and `qa` are the protected long-lived branches. Cut the feature branch from `qa`. The pull request into `qa` comes from the feature branch. A release is a pull request from `qa` into `master`.
+This repository uses [Project GIT Flow](rules/gitflow/skullcandy.md). `main` and `qa` are the protected long-lived branches. Cut the feature branch from `qa`. The pull request into `qa` comes from the feature branch. A release is a pull request from `qa` into `main`.
 
 ## Work in this repository
 
