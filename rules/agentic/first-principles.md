@@ -1,7 +1,7 @@
 ---
 name: First principles
 description: Reason from first principles when stuck or before a big or hard-to-undo change by stating the goal without a tool, separating facts from assumptions, and taking the smallest version that does the job.
-version: v202612.51.1
+version: v202612.52.1
 ---
 
 # First principles

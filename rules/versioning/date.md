@@ -1,7 +1,7 @@
 ---
 name: Date version
 description: A version is v, the ISO week-numbering year, that week's Thursday month, the ISO week, and an iteration, written vYYYYMM.WW.N.
-version: v202612.52.1
+version: v202612.52.2
 ---
 
 # Date version

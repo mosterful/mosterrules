@@ -1,7 +1,7 @@
 ---
 name: GitHub Flow
 description: GitHub Flow on one long-lived branch, called master here and main when that is the release branch. Feature branches are cut from it and merge back through a reviewed pull request.
-version: v202611.47.3
+version: v202612.52.5
 ---
 
 # GitHub Flow
