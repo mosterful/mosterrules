@@ -15,9 +15,10 @@
 #   rules/github/ruleset.md              -> template/adapters/ruleset.md
 #   rules/versioning/date.md             -> template/core/date.md
 #
-# A rules/ file with no entry in this map is ignored. A mapped pair is also
-# ignored when either file is missing. template/ files that are not a copy of
-# a rules/ file (apply guide, VALUES, LICENSE, adr, release-gate) are ignored.
+# A rules/ file with no entry in this map is ignored. A mapped pair fails
+# when either file is missing or has no version front matter. template/ files
+# that are not a copy of a rules/ file (apply guide, VALUES, LICENSE, adr,
+# release-gate) are ignored.
 #
 # Allowlist: scripts/rule-drift-allowlist.txt
 # One rules/ path per line. Blank lines and lines starting with # are ignored.
@@ -83,7 +84,8 @@ for pair in "${pairs[@]}"; do
   template_file=${root}/${template_path}
 
   if [[ ! -f $rules_file || ! -f $template_file ]]; then
-    echo "IGNORE: ${rules_path} has no counterpart at ${template_path}"
+    echo "FAIL: missing mapped file ${rules_path} or ${template_path}"
+    failed=1
     continue
   fi
 
