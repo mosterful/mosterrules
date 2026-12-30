@@ -1,7 +1,7 @@
 ---
 name: Project GIT Flow
 description: Two protected long-lived branches, master and qa, plus an optional long-lived dev. Features are cut from qa, promoted from the feature branch into qa, then released from qa to master.
-version: v202612.53.1
+version: v202612.53.2
 ---
 
 # Project GIT Flow

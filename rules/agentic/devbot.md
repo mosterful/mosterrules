@@ -1,7 +1,7 @@
 ---
 name: Dev bot
 description: One platform-neutral process to register a private GitHub App and use it as the pull request author. The agent pushes. The App opens the pull request and merges it. Covers the release gate too.
-version: v202612.53.1
+version: v202612.53.2
 ---
 
 # Dev bot

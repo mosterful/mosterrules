@@ -1,9 +1,9 @@
 ---
 name: Protected rules
 description: Two active branch rulesets under Project GIT Flow. Protected rules targets the default branch and needs one approval, code owner review, last-push approval, resolved conversations, signed commits, required CI, and a merge commit. QA rules targets qa with zero required human approvals, code owner review off, last-push approval off, and required CI plus high-risk-path-gate. Under GitHub Flow only Protected rules is created. Each bypass list holds only the repository owner.
-version: v202612.53.2
+version: v202612.53.4
 source: rules/github/ruleset.md
-source_version: v202612.53.2
+source_version: v202612.53.4
 ---
 
 # Protected rules
@@ -67,9 +67,9 @@ Create **QA rules** only under Project GIT Flow. **QA rules** targets `refs/head
 - **Require conversation resolution before merging.** Every review thread on the pull request is resolved. The available-rules article calls this requiring all comments on the pull request to be resolved.
 - Allowed merge methods: **merge** only. The article calls this a required merge type. Squash and rebase stay off on the rule. A bypass skips that rule, so turn off squash merging and rebase merging in the repository's merge settings. On the **General** settings page, under **Pull Requests**, clear **Allow squash merging** and **Allow rebase merging**, and leave **Allow merge commits** selected. A bypassing admin then cannot choose squash or rebase. [Configuring commit squashing for pull requests](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/configuring-commit-squashing-for-pull-requests), [Configuring commit rebasing for pull requests](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/configuring-commit-rebasing-for-pull-requests), [Configuring commit merging for pull requests](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/configuring-commit-merging-for-pull-requests), [About merge methods on GitHub](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/about-merge-methods-on-github).
 
-**Require status checks to pass before merging.** The same required CI checks as **Protected rules**, plus `high-risk-path-gate` from the GitHub Actions app. For a workflow, the check name is the job name. Create `.github/workflows/high-risk-path-gate.yml` from the inlined YAML below so that job reports on every pull request into `qa`. That check requires the repository owner's approval on the current head sha when a pull request touches a high-risk path.
+**Require status checks to pass before merging.** The same required CI checks as **Protected rules**, plus `high-risk-path-gate` from the GitHub Actions app. For a workflow, the check name is the job name. Create `.github/workflows/high-risk-path-gate.yml` from the inlined YAML below so that job reports on every pull request into `qa`. That check requires the named approver's approval on the current head sha when a pull request touches a high-risk path.
 
-A low-risk merge into `qa` needs 0 required human approvals. It requires green CI, a passing `high-risk-path-gate`, and a clean code review by a reviewing agent or lead. A pull request that touches a high-risk path on `qa`, and a `qa` -> default-branch release, requires the repository owner's human approval.
+A low-risk merge into `qa` needs 0 required human approvals. It requires green CI, a passing `high-risk-path-gate`, and a clean code review by a reviewing agent or lead. A pull request that touches a high-risk path on `qa` requires the named approver's human approval. A `qa` -> default-branch release requires the repository owner's human approval.
 
 On `qa`, `.github/workflows/high-risk-path-gate.yml` runs on `pull_request`, so a pull request can edit that workflow file itself. That is an accepted residual risk: the default branch still enforces the repository owner's human approval, Code Owners, and last-push approval, and every `qa` pull request receives a clean code review by a reviewing agent or lead before merge.
 
@@ -95,11 +95,11 @@ jobs:
       contents: read
       pull-requests: read
     steps:
-      - name: Verify owner approval on high-risk paths
+      - name: Verify named approver approval on high-risk paths
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
-          REPO_OWNER: ${{ github.repository_owner }}
+          APPROVER: ${{ vars.HIGH_RISK_APPROVER }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           BASE_REF: ${{ github.event.pull_request.base.ref }}
@@ -112,6 +112,10 @@ jobs:
           fi
           if [[ "$BASE_REF" != "qa" ]]; then
             echo "FAIL: high-risk path gate applies only to pull requests targeting qa (base ref $BASE_REF)"
+            exit 1
+          fi
+          if [[ -z "${APPROVER//[[:space:]]/}" ]]; then
+            echo "FAIL: set the HIGH_RISK_APPROVER repository variable to the approver's GitHub username, then rerun the check"
             exit 1
           fi
 
@@ -155,35 +159,35 @@ jobs:
             exit 0
           fi
 
-          approved="$(gh api --paginate "repos/$REPO/pulls/$PR_NUMBER/reviews" | jq -rs --arg owner "$REPO_OWNER" --arg sha "$HEAD_SHA" '
+          approved="$(gh api --paginate "repos/$REPO/pulls/$PR_NUMBER/reviews" | jq -rs --arg approver "$APPROVER" --arg sha "$HEAD_SHA" '
             (add // [])
-            | map(select((.user.login | ascii_downcase) == ($owner | ascii_downcase) and .state != "COMMENTED" and .state != "PENDING"))
+            | map(select((.user.login | ascii_downcase) == ($approver | ascii_downcase) and .state != "COMMENTED" and .state != "PENDING"))
             | last
             | if . != null and .state == "APPROVED" and .commit_id == $sha then "true" else "false" end
           ')"
 
           if [[ "$approved" == "true" ]]; then
             if [[ "$capped" == "true" ]]; then
-              echo "PASS: repository owner ($REPO_OWNER) approved head $HEAD_SHA; pull request file list is incomplete or at GitHub's 3000-file cap (changed_files=$changed_files, listed=$listed)"
+              echo "PASS: approver ($APPROVER) approved head $HEAD_SHA; pull request file list is incomplete or at GitHub's 3000-file cap (changed_files=$changed_files, listed=$listed)"
             fi
             if [[ ${#matched[@]} -gt 0 ]]; then
-              echo "PASS: repository owner ($REPO_OWNER) approved head $HEAD_SHA for high-risk paths:"
+              echo "PASS: approver ($APPROVER) approved head $HEAD_SHA for high-risk paths:"
               printf '  - %s\n' "${matched[@]}"
             fi
             exit 0
           fi
 
           if [[ "$capped" == "true" ]]; then
-            echo "FAIL: pull request file list is incomplete or at GitHub's 3000-file cap (changed_files=$changed_files, listed=$listed); repository owner ($REPO_OWNER) approval required on head $HEAD_SHA"
+            echo "FAIL: pull request file list is incomplete or at GitHub's 3000-file cap (changed_files=$changed_files, listed=$listed); approver ($APPROVER) approval required on head $HEAD_SHA"
           fi
           if [[ ${#matched[@]} -gt 0 ]]; then
-            echo "FAIL: high-risk paths touched without repository owner ($REPO_OWNER) approval on head $HEAD_SHA:"
+            echo "FAIL: high-risk paths touched without approver ($APPROVER) approval on head $HEAD_SHA:"
             printf '  - %s\n' "${matched[@]}"
           fi
           exit 1
 
   rerun-on-review:
-    if: github.event_name == 'pull_request_review' && github.event.pull_request.base.ref == 'qa' && github.event.review.author_association == 'OWNER'
+    if: github.event_name == 'pull_request_review' && github.event.pull_request.base.ref == 'qa' && vars.HIGH_RISK_APPROVER != '' && github.event.review.user.login == vars.HIGH_RISK_APPROVER
     runs-on: ubuntu-latest
     permissions:
       actions: write
@@ -210,19 +214,18 @@ jobs:
 
 ### Create it
 
-1. On GitHub, open the main page of `<owner>/<repo>`.
-2. Under the repository name, click **Settings**. If you cannot see the **Settings** tab, open the dropdown menu, then click **Settings**.
-3. In the left sidebar, under **Code, planning, and automation**, click **Rulesets**, then click **Rulesets**.
-4. Click **New ruleset**.
-5. Click **New branch ruleset**.
-6. Under **Ruleset name**, type `QA rules`.
-7. The form opens on **Disabled**. Click **Disabled** and select **Active**.
-8. The **Bypass list** holds only the repository owner. Do not add a GitHub App, an agent, or any other role, team, or person.
-9. Under **Target branches**, select **Add a target** and include the `qa` branch by pattern. That ref is `refs/heads/qa`. The pattern examples in the docs are branch names, so the pattern is `qa`.
-10. Under **Branch protections**, select **Restrict deletions**, **Block force pushes**, **Require signed commits**, **Require a pull request before merging**, and **Require status checks to pass before merging**. The creating-rulesets article calls the last one **Require status checks before merging**.
-11. On the pull request rule, set required approvals to 0, leave **Require review from Code Owners** off, leave **Require approval of the most recent reviewable push** off, select **Require conversation resolution before merging**, and allowed merge methods **merge** only. Clear **Require an additional approval for unattributed Copilot pull requests**. GitHub turns it on by default.
-12. On the status check rule, in **Additional settings**, enter each required check, set the source to GitHub Actions, and click the add control so the check is saved. When the Biome adapter is chosen, enter `biome` when the repository copied the workflow, and enter `biome / biome` when it calls the reusable workflow. Enter `high-risk-path-gate`, set the source to GitHub Actions, and click the add control so the check is saved. Then add each extra check named in [`../VALUES.md`](../VALUES.md), and only when that check reports on every pull request. Clear **Require branches to be up to date before merging**. It is checked by default.
-13. Click **Create**. **Active** takes effect immediately.
+1. Set the `HIGH_RISK_APPROVER` repository variable to the GitHub username of the named approver. Each repository sets its own approver. On GitHub, open the main page of `<owner>/<repo>`. Under the repository name, click **Settings**. If you cannot see the **Settings** tab, open the dropdown menu, then click **Settings**. In the left sidebar, under **Security and quality**, click **Secrets and variables**, then click **Actions**. Click the **Variables** tab, then click **New repository variable**. In **Name**, type `HIGH_RISK_APPROVER`. In **Value**, type that approver's GitHub username. Click **Add variable**. The copied gate fails until this variable is set. [Store information in variables](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-variables#creating-configuration-variables-for-a-repository).
+2. In the left sidebar, under **Code, planning, and automation**, click **Rulesets**, then click **Rulesets**.
+3. Click **New ruleset**.
+4. Click **New branch ruleset**.
+5. Under **Ruleset name**, type `QA rules`.
+6. The form opens on **Disabled**. Click **Disabled** and select **Active**.
+7. The **Bypass list** holds only the repository owner. Do not add a GitHub App, an agent, or any other role, team, or person.
+8. Under **Target branches**, select **Add a target** and include the `qa` branch by pattern. That ref is `refs/heads/qa`. The pattern examples in the docs are branch names, so the pattern is `qa`.
+9. Under **Branch protections**, select **Restrict deletions**, **Block force pushes**, **Require signed commits**, **Require a pull request before merging**, and **Require status checks to pass before merging**. The creating-rulesets article calls the last one **Require status checks before merging**.
+10. On the pull request rule, set required approvals to 0, leave **Require review from Code Owners** off, leave **Require approval of the most recent reviewable push** off, select **Require conversation resolution before merging**, and allowed merge methods **merge** only. Clear **Require an additional approval for unattributed Copilot pull requests**. GitHub turns it on by default.
+11. On the status check rule, in **Additional settings**, enter each required check, set the source to GitHub Actions, and click the add control so the check is saved. When the Biome adapter is chosen, enter `biome` when the repository copied the workflow, and enter `biome / biome` when it calls the reusable workflow. Enter `high-risk-path-gate`, set the source to GitHub Actions, and click the add control so the check is saved. Then add each extra check named in [`../VALUES.md`](../VALUES.md), and only when that check reports on every pull request. Clear **Require branches to be up to date before merging**. It is checked by default.
+12. Click **Create**. **Active** takes effect immediately.
 
 ## Optional
 
