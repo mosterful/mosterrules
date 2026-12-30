@@ -10,7 +10,7 @@ This folder is the portable cookie cutter. The mosterrules repository stays the 
 
 A project that applies this template carries the rules in its own `AGENTS.md`. It records the template version it came from, so a copy that falls behind can be spotted. Every project that applies this template also writes the required stamp.
 
-Template version: `v202612.53.4`. That value follows [Date version](core/date.md). The released version is the `version` on this file on `master` after a release.
+Template version: `v202612.53.4`. That value follows [Date version](core/date.md). The released version is the `version` on this file on `main` after a release.
 
 ## Mirror
 
@@ -95,7 +95,7 @@ Replace the version with the template version being applied. Paste the applied r
 
 ## Check the recorded version
 
-A downstream project checks upstream by comparing its recorded template version with the released template version on `master`. This check assumes mosterrules is accessible. The behind check is a manual comparison. The person or agent updating the project runs it. The recorded version is the one in the marked `AGENTS.md` block and in the project's stamp. A project is behind when its recorded version is older than the released version. There is no sync script.
+A downstream project checks upstream by comparing its recorded template version with the released template version on `main`. This check assumes mosterrules is accessible. The behind check is a manual comparison. The person or agent updating the project runs it. The recorded version is the one in the marked `AGENTS.md` block and in the project's stamp. A project is behind when its recorded version is older than the released version. There is no sync script.
 
 If the project is behind, refresh the marked block from the released `template/`, keep the project's own notes outside it, update the stamp, and open a reviewed pull request. If the project kept a copied `template/` folder, refresh that copy from the released `template/` in the same update. An update that refreshes only the `AGENTS.md` block leaves a stale copy of the rules in that folder.
 

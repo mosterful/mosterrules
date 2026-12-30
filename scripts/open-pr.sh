@@ -76,29 +76,26 @@ unset sig
 github_request() {
   local method=$1 url=$2 auth=$3 data=${4:-}
   local tmp code msg
+  local -a curl_args
   tmp=$(mktemp)
+  curl_args=(
+    -sS --max-time 30 -o "$tmp" -w '%{http_code}' -X "$method"
+    -H "Authorization: Bearer ${auth}"
+    -H "Accept: application/vnd.github+json"
+    -H "X-GitHub-Api-Version: 2022-11-28"
+  )
   if [[ -n "$data" ]]; then
-    code=$(curl -sS --max-time 30 -o "$tmp" -w '%{http_code}' -X "$method" \
-      -H "Authorization: Bearer ${auth}" \
-      -H "Accept: application/vnd.github+json" \
-      -H "X-GitHub-Api-Version: 2022-11-28" \
-      -H "Content-Type: application/json" \
-      "$url" --data-binary "$data") || {
-      rm -f "$tmp"
-      echo "error: request to GitHub failed" >&2
-      exit 1
-    }
-  else
-    code=$(curl -sS --max-time 30 -o "$tmp" -w '%{http_code}' -X "$method" \
-      -H "Authorization: Bearer ${auth}" \
-      -H "Accept: application/vnd.github+json" \
-      -H "X-GitHub-Api-Version: 2022-11-28" \
-      "$url") || {
-      rm -f "$tmp"
-      echo "error: request to GitHub failed" >&2
-      exit 1
-    }
+    curl_args+=(-H "Content-Type: application/json")
   fi
+  curl_args+=("$url")
+  if [[ -n "$data" ]]; then
+    curl_args+=(--data-binary "$data")
+  fi
+  code=$(curl "${curl_args[@]}") || {
+    rm -f "$tmp"
+    echo "error: request to GitHub failed" >&2
+    exit 1
+  }
   if [[ "$code" -lt 200 || "$code" -ge 300 ]]; then
     msg=$(jq -r '
       if (.message | type) == "string" then
