@@ -10,7 +10,7 @@ Reports cover everything in this repository, including the rules, templates, wor
 
 ## High-risk path gate
 
-On `qa`, `.github/workflows/high-risk-path-gate.yml` runs on `pull_request`, so a pull request can edit that workflow file itself. That is an accepted residual risk: `master` still enforces the repository owner's human approval, Code Owners, and last-push approval, and every `qa` pull request receives a clean code review by a reviewing agent or lead before merge.
+On `qa`, `.github/workflows/high-risk-path-gate.yml` runs on `pull_request`, so a pull request can edit that workflow file itself. That is an accepted residual risk: `main` still enforces the repository owner's human approval, Code Owners, and last-push approval, and every `qa` pull request receives a clean code review by a reviewing agent or lead before merge.
 
 ## What to expect
 
