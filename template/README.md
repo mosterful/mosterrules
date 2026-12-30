@@ -1,7 +1,7 @@
 ---
 name: Template
 description: Apply guide for the portable mosterrules template. A portable change to a rule in rules/ is mirrored here in the same pull request.
-version: v202612.53.7
+version: v202612.53.8
 ---
 
 # Template
@@ -10,7 +10,7 @@ This folder is the portable cookie cutter. The mosterrules repository stays the 
 
 A project that applies this template carries the rules in its own `AGENTS.md`. It records the template version it came from, so a copy that falls behind can be spotted. Every project that applies this template also writes the required stamp.
 
-Template version: `v202612.53.7`. That value follows [Date version](core/date.md). The released version is the `version` on this file on `main` after a release.
+Template version: `v202612.53.8`. That value follows [Date version](core/date.md). The released version is the `version` on this file on `main` after a release.
 
 ## Mirror
 
@@ -65,7 +65,7 @@ The stamp is required for every project that applies this template. The sample i
 
 ```yaml
 template: mosterful/mosterrules
-template_version: v202612.53.7
+template_version: v202612.53.8
 applied: YYYY-MM-DD
 git_flow: github
 adapters:
@@ -82,9 +82,9 @@ A downstream project records a core change it made in that stamp. Each recorded 
 ## Marked AGENTS.md block
 
 ```markdown
-<!-- mosterrules-template begin version="v202612.53.7" -->
+<!-- mosterrules-template begin version="v202612.53.8" -->
 
-Applied from the mosterrules template v202612.53.7.
+Applied from the mosterrules template v202612.53.8.
 
 The core rules, the chosen git flow, and the chosen adapters live in this block.
 
