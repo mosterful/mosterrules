@@ -15,7 +15,7 @@ Open the pull request into `qa`, from the feature branch. A release is a pull re
 
 [Protected rules](rules/github/ruleset.md) require signed commits. A push to `qa` or `main` has to be signed and verified.
 
-## Biome
+## Checks
 
 Format Markdown before you push:
 
@@ -23,7 +23,21 @@ Format Markdown before you push:
 npx @biomejs/biome@2.6.6 check --write .
 ```
 
-The pull request workflow runs `biome ci .`. On this repository that check is named `biome`.
+Pull request workflows run these checks:
+
+- `biome ci .` (check name `biome`)
+- `shellcheck scripts/*.sh .github/workflows/high-risk-match.sh`, `actionlint -shellcheck=shellcheck`, and `bash scripts/test-high-risk-paths.sh` (check name `shell`)
+- `bash scripts/check-rule-drift.sh` (check name `rule-drift`)
+
+Local equivalents:
+
+```bash
+npx @biomejs/biome@2.6.6 ci .
+shellcheck scripts/*.sh .github/workflows/high-risk-match.sh
+actionlint -shellcheck=shellcheck
+bash scripts/test-high-risk-paths.sh
+bash scripts/check-rule-drift.sh
+```
 
 ## Versions
 

@@ -8,6 +8,18 @@ Any version, in any repository, follows `rules/versioning/date.md`: prepend `v` 
 
 Format Markdown with `npx @biomejs/biome@2.6.6 check --write .`.
 
+Pull request CI runs `biome ci .` (check name `biome`); `shellcheck scripts/*.sh .github/workflows/high-risk-match.sh`, `actionlint -shellcheck=shellcheck`, and `bash scripts/test-high-risk-paths.sh` (check name `shell`); and `bash scripts/check-rule-drift.sh` (check name `rule-drift`).
+
+Local equivalents:
+
+```bash
+npx @biomejs/biome@2.6.6 ci .
+shellcheck scripts/*.sh .github/workflows/high-risk-match.sh
+actionlint -shellcheck=shellcheck
+bash scripts/test-high-risk-paths.sh
+bash scripts/check-rule-drift.sh
+```
+
 Repo-level architecture decisions live in `docs/adr/`. See `docs/adr/README.md`.
 
 A portable rule change is mirrored into `template/` in the same pull request.
