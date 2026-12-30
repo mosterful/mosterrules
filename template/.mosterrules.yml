@@ -3,7 +3,7 @@
 # .mosterrules.yml is the name for Moster. Copy this sample to the project root under the chosen name.
 # Add biome under adapters only when the Biome adapter is chosen.
 template: mosterful/mosterrules
-template_version: v202612.53.7
+template_version: v202612.53.9
 applied: YYYY-MM-DD
 git_flow: github
 adapters:

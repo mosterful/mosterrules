@@ -1,12 +1,12 @@
 ---
 name: Protected rules
-description: Two active branch rulesets. Protected rules targets the default branch and needs one approval, code owner review, last-push approval, resolved conversations, signed commits, required CI, and a merge commit. QA rules targets qa with zero required human approvals, code owner review off, last-push approval off, and required CI plus high-risk-path-gate. Each bypass list holds only the repository owner.
-version: v202612.53.4
+description: Two standard active branch rulesets. Protected rules targets the default branch and needs one approval, code owner review, last-push approval, resolved conversations, signed commits, required CI, and a merge commit. QA rules targets qa with zero required human approvals, code owner review off, last-push approval off, and required CI plus high-risk-path-gate. On Protected rules and QA rules, each bypass list holds only the repository owner.
+version: v202612.53.6
 ---
 
 # Protected rules
 
-Two branch rulesets on `<owner>/<repo>`. Enforcement is **Active** on both. **Protected rules** targets the default branch (`~DEFAULT_BRANCH`) only. **QA rules** targets `refs/heads/qa` only. Each bypass list holds only the repository owner. It never holds a GitHub App, and it never holds an agent. A bypass exists only for the owner's own hand merges. Even then, the owner merges with a merge commit, never squash or rebase. Which long-lived branches are never deleted is in [rules/agentic/devbot.md](../agentic/devbot.md). [Creating rulesets for a repository](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/creating-rulesets-for-a-repository#granting-bypass-permissions-for-your-branch-or-tag-ruleset).
+The two standard branch rulesets on `<owner>/<repo>` are **Protected rules** and **QA rules**. Enforcement is **Active** on both. A merge lock, when allowed, is a separate ruleset described in [Merge lock](#merge-lock). **Protected rules** targets the default branch (`~DEFAULT_BRANCH`) only. **QA rules** targets `refs/heads/qa` only. On **Protected rules** and **QA rules**, each bypass list holds only the repository owner. Those lists never hold a GitHub App, and they never hold an agent. A bypass on those two rulesets exists only for the owner's own hand merges. Even then, the owner merges with a merge commit, never squash or rebase. When a merge lock is on, a hand merge follows [Merge lock](#merge-lock). Which long-lived branches are never deleted is in [rules/agentic/devbot.md](../agentic/devbot.md). [Creating rulesets for a repository](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/creating-rulesets-for-a-repository#granting-bypass-permissions-for-your-branch-or-tag-ruleset).
 
 [Creating rulesets for a repository](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/creating-rulesets-for-a-repository), [Available rules for rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets).
 
@@ -16,7 +16,7 @@ Two branch rulesets on `<owner>/<repo>`. Enforcement is **Active** on both. **Pr
 
 ### Rules
 
-- **Restrict deletions.** Only someone with bypass can delete a targeted branch. The only bypass is the repository owner, and a bypass exists only for that owner's own hand merges. Which long-lived branches are never deleted is in [rules/agentic/devbot.md](../agentic/devbot.md).
+- **Restrict deletions.** Only someone with bypass can delete a targeted branch. On **Protected rules** and **QA rules**, the only bypass is the repository owner, and a bypass exists only for that owner's own hand merges. Which long-lived branches are never deleted is in [rules/agentic/devbot.md](../agentic/devbot.md). See [Merge lock](#merge-lock).
 - **Block force pushes.** This is the `non_fast_forward` rule. It is on by default. A push has to be a fast-forward.
 - **Require signed commits.** A push to a targeted branch has to be signed and verified. Every head commit must be verified before the App merges, because an unsigned commit blocks the merge even with merge-commit-only.
 
@@ -53,7 +53,7 @@ Two branch rulesets on `<owner>/<repo>`. Enforcement is **Active** on both. **Pr
 
 ### Rules
 
-- **Restrict deletions.** Only someone with bypass can delete a targeted branch. The only bypass is the repository owner, and a bypass exists only for that owner's own hand merges. Which long-lived branches are never deleted is in [rules/agentic/devbot.md](../agentic/devbot.md).
+- **Restrict deletions.** Only someone with bypass can delete a targeted branch. On **Protected rules** and **QA rules**, the only bypass is the repository owner, and a bypass exists only for that owner's own hand merges. Which long-lived branches are never deleted is in [rules/agentic/devbot.md](../agentic/devbot.md). See [Merge lock](#merge-lock).
 - **Block force pushes.** This is the `non_fast_forward` rule. It is on by default. A push has to be a fast-forward.
 - **Require signed commits.** A push to a targeted branch has to be signed and verified. Every head commit must be verified before the App merges, because an unsigned commit blocks the merge even with merge-commit-only.
 
@@ -98,3 +98,21 @@ Turn **Require code scanning results** and **Require code quality results** on o
 **Require branches to be up to date before merging.** Leave it off. With **Dismiss stale pull request approvals when new commits are pushed** or **Require approval of the most recent reviewable push** on, GitHub dismisses approvals when the merge base changes regardless of this checkbox. The checkbox only adds a required branch update and another CI run.
 
 **Other required checks.** Anything beyond that baseline check is per repository. On `<owner>/<repo>`, read the check runs that already report on a recent pull request head, `GET /repos/<owner>/<repo>/commits/<sha>/check-runs`. Add each check that reports on every pull request. Enter its exact check name, and select that check's app as the expected source of status updates. The app must be installed on the repository with the `statuses:write` permission, must have recently submitted a check run, and must be associated with a pre-existing required status check in the ruleset. If another person or integration sets the status, merging is not allowed. This repository also has `GitGuardian Security Checks` from the GitGuardian app. A workflow check's name is the job name. Another app's check uses its check name. A required check that never reports leaves the pull request "Waiting for status to be reported" and blocks the merge, so leave off a check that does not run on every pull request. Remove a required check when its app or workflow is removed. [Available rules for rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets#require-status-checks-to-pass-before-merging), [Troubleshooting rules](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/troubleshooting-rules#troubleshooting-required-status-checks), [Troubleshooting required status checks](https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/troubleshooting-required-status-checks).
+
+## Merge lock
+
+A merge lock is allowed only when all of these hold:
+
+1. The lock is its own ruleset, and its only rule is **Restrict updates**. The lock targets the default branch, which is the release branch.
+2. The App is the only entry on that ruleset's bypass list, set to **For pull requests only**.
+3. The App is never on the bypass list of a ruleset that holds approvals, checks, or signing, including **Protected rules** and **QA rules**.
+
+**Restrict updates** means only actors on the bypass list can push to matching branches. [Available rules for rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets#restrict-updates). **For pull requests only** means the App cannot push directly and must go through a pull request. [Creating rulesets for a repository](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/creating-rulesets-for-a-repository) says you can allow certain users to bypass the rules in the ruleset. Being on this list lets the App past this ruleset's own rules and no others, which is why the lock may hold no other rule.
+
+Everything else stays forbidden, including the App on a classic branch protection bypass list.
+
+This section only describes when a lock is allowed. A bot never creates, changes, or removes a lock without the repository owner's explicit yes.
+
+Why this is allowed: the lock makes the App's merge the only way into the release branch. The App's merge still needs every approval, check, and signature the other rulesets require. [About rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets#about-rule-layering) says that if multiple rulesets target the same branch or tag, the rules in each of these rulesets are aggregated, and all rules apply.
+
+Emergency off switch: the owner sets the lock ruleset to **Disabled**, merges by hand with a merge commit, then sets it back to **Active**. [Creating rulesets for a repository](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/creating-rulesets-for-a-repository#using-ruleset-enforcement-statuses) names **Disabled** and **Active**: a **Disabled** ruleset is not enforced, and an **Active** ruleset is enforced.
