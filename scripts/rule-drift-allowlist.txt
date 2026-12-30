@@ -1,0 +1,2 @@
+# Rules paths whose template/ copy may keep a different version front matter.
+# One rules/ path per line. Blank lines and comments are ignored.
