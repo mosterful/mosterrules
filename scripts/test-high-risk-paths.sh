@@ -77,6 +77,8 @@ expect_match '.env'
 expect_match 'a/.env.local'
 expect_match 'scripts/high-risk-paths.regex'
 expect_match 'scripts/test-high-risk-paths.sh'
+expect_match 'scripts/check-rule-drift.sh'
+expect_match 'scripts/rule-drift-allowlist.txt'
 expect_match '.env.local'
 expect_match '.env.example.local'
 expect_match '.env.examples'
@@ -90,6 +92,7 @@ expect_no_match '.env.example'
 expect_no_match '.env.sample'
 expect_no_match 'a/.env.example'
 expect_no_match 'auth/.env.example'
+expect_no_match 'scripts/check-rule-drift.sh.md'
 
 if [[ "$fail" -ne 0 ]]; then
   echo "FAIL: high-risk path regex assertions failed" >&2

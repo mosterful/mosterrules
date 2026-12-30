@@ -1,1 +1,1 @@
-^\.github/workflows/|^(\.github/|docs/)?CODEOWNERS$|(^|/)(auth|security|migrations)/|^drizzle/|(^|/)\.env|^scripts/high-risk-paths\.regex$|^scripts/test-high-risk-paths\.sh$
+^\.github/workflows/|^(\.github/|docs/)?CODEOWNERS$|(^|/)(auth|security|migrations)/|^drizzle/|(^|/)\.env|^scripts/high-risk-paths\.regex$|^scripts/test-high-risk-paths\.sh$|^scripts/check-rule-drift\.sh$|^scripts/rule-drift-allowlist\.txt$
