@@ -39,16 +39,20 @@ expect_no_match() {
 }
 
 expect_match '.github/workflows/x.yml'
+expect_match '.github/workflows/shell.yml'
 expect_match 'CODEOWNERS'
 expect_match '.github/CODEOWNERS'
 expect_match 'src/auth/x'
 expect_match 'drizzle/x'
 expect_match '.env'
 expect_match 'a/.env.local'
+expect_match 'scripts/high-risk-paths.regex'
+expect_match 'scripts/test-high-risk-paths.sh'
 
 expect_no_match '.github/pull_request_template.md'
 expect_no_match 'README.md'
 expect_no_match 'SECURITY.md'
+expect_no_match 'scripts/open-pr.sh'
 
 if [[ "$fail" -ne 0 ]]; then
   echo "FAIL: high-risk path regex assertions failed" >&2
