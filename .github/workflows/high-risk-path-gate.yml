@@ -17,11 +17,15 @@ jobs:
       contents: read
       pull-requests: read
     steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Verify owner approval on high-risk paths
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
-          REPO_OWNER: ${{ github.repository_owner }}
+          APPROVER: ${{ vars.HIGH_RISK_APPROVER || 'jlvmoster' }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           BASE_REF: ${{ github.event.pull_request.base.ref }}
@@ -36,8 +40,31 @@ jobs:
             echo "FAIL: high-risk path gate applies only to pull requests targeting qa (base ref $BASE_REF)"
             exit 1
           fi
+          if [[ -z "$APPROVER" ]]; then
+            echo "FAIL: could not resolve high-risk approver login"
+            exit 1
+          fi
 
-          high_risk='^\.github/workflows/|^(\.github/|docs/)?CODEOWNERS$|(^|/)(auth|security|migrations)/|^drizzle/|(^|/)\.env'
+          regex_path=scripts/high-risk-paths.regex
+          if ! git fetch --no-tags origin "refs/heads/${BASE_REF}:refs/remotes/origin/${BASE_REF}"; then
+            echo "FAIL: could not fetch base ref $BASE_REF"
+            exit 1
+          fi
+          if git cat-file -e "origin/${BASE_REF}:${regex_path}" 2>/dev/null; then
+            high_risk="$(git show "origin/${BASE_REF}:${regex_path}")"
+            echo "Using high-risk path regex from origin/${BASE_REF}:${regex_path}"
+          elif [[ -f "$regex_path" ]]; then
+            high_risk="$(<"$regex_path")"
+            echo "Using checked-out high-risk path regex; origin/${BASE_REF} has no ${regex_path} yet"
+          else
+            echo "FAIL: high-risk path regex file is missing"
+            exit 1
+          fi
+          if [[ -z "$high_risk" ]]; then
+            echo "FAIL: high-risk path regex is empty"
+            exit 1
+          fi
+
           env_example='(^|/)\.env\.(example|sample)$'
 
           consider() {
@@ -77,35 +104,35 @@ jobs:
             exit 0
           fi
 
-          approved="$(gh api --paginate "repos/$REPO/pulls/$PR_NUMBER/reviews" | jq -rs --arg owner "$REPO_OWNER" --arg sha "$HEAD_SHA" '
+          approved="$(gh api --paginate "repos/$REPO/pulls/$PR_NUMBER/reviews" | jq -rs --arg approver "$APPROVER" --arg sha "$HEAD_SHA" '
             (add // [])
-            | map(select((.user.login | ascii_downcase) == ($owner | ascii_downcase) and .state != "COMMENTED" and .state != "PENDING"))
+            | map(select((.user.login | ascii_downcase) == ($approver | ascii_downcase) and .state != "COMMENTED" and .state != "PENDING"))
             | last
             | if . != null and .state == "APPROVED" and .commit_id == $sha then "true" else "false" end
           ')"
 
           if [[ "$approved" == "true" ]]; then
             if [[ "$capped" == "true" ]]; then
-              echo "PASS: repository owner ($REPO_OWNER) approved head $HEAD_SHA; pull request file list is incomplete or at GitHub's 3000-file cap (changed_files=$changed_files, listed=$listed)"
+              echo "PASS: approver ($APPROVER) approved head $HEAD_SHA; pull request file list is incomplete or at GitHub's 3000-file cap (changed_files=$changed_files, listed=$listed)"
             fi
             if [[ ${#matched[@]} -gt 0 ]]; then
-              echo "PASS: repository owner ($REPO_OWNER) approved head $HEAD_SHA for high-risk paths:"
+              echo "PASS: approver ($APPROVER) approved head $HEAD_SHA for high-risk paths:"
               printf '  - %s\n' "${matched[@]}"
             fi
             exit 0
           fi
 
           if [[ "$capped" == "true" ]]; then
-            echo "FAIL: pull request file list is incomplete or at GitHub's 3000-file cap (changed_files=$changed_files, listed=$listed); repository owner ($REPO_OWNER) approval required on head $HEAD_SHA"
+            echo "FAIL: pull request file list is incomplete or at GitHub's 3000-file cap (changed_files=$changed_files, listed=$listed); approver ($APPROVER) approval required on head $HEAD_SHA"
           fi
           if [[ ${#matched[@]} -gt 0 ]]; then
-            echo "FAIL: high-risk paths touched without repository owner ($REPO_OWNER) approval on head $HEAD_SHA:"
+            echo "FAIL: high-risk paths touched without approver ($APPROVER) approval on head $HEAD_SHA:"
             printf '  - %s\n' "${matched[@]}"
           fi
           exit 1
 
   rerun-on-review:
-    if: github.event_name == 'pull_request_review' && github.event.pull_request.base.ref == 'qa' && github.event.review.author_association == 'OWNER'
+    if: github.event_name == 'pull_request_review' && github.event.pull_request.base.ref == 'qa' && github.event.review.user.login == (vars.HIGH_RISK_APPROVER || 'jlvmoster')
     runs-on: ubuntu-latest
     permissions:
       actions: write
