@@ -1,7 +1,7 @@
 ---
 name: 3PS
 description: Third-party skills and plugins to install before the first prompt on any agent platform.
-version: v202611.47.3
+version: v202612.52.2
 ---
 
 # 3PS
