@@ -1,0 +1,1 @@
+^\.github/workflows/|^(\.github/|docs/)?CODEOWNERS$|(^|/)(auth|security|migrations)/|^drizzle/|(^|/)\.env|^scripts/high-risk-paths\.regex$|^scripts/test-high-risk-paths\.sh$
