@@ -1,9 +1,9 @@
 ---
 name: Project GIT Flow
 description: Two protected long-lived branches, `<default-branch>` and qa, plus an optional long-lived dev. Features are cut from qa, promoted from the feature branch into qa, then released from qa to `<default-branch>`.
-version: v202612.53.1
+version: v202612.53.2
 source: rules/gitflow/skullcandy.md
-source_version: v202612.53.1
+source_version: v202612.53.2
 ---
 
 # Project GIT Flow
@@ -37,7 +37,7 @@ gitGraph
 ## Branches
 
 - **`<default-branch>`** Protected branch. A pull request and the repository owner's approval are required. What counts as approval is in [Protected rules](ruleset.md). The pull request may only come from **qa**. Fill `<default-branch>` from [`../VALUES.md`](../VALUES.md).
-- **qa** Protected branch. A pull request is required. A low-risk merge needs 0 required human approvals, green CI, a passing `high-risk-path-gate`, and a clean code review by a reviewing agent or lead. A pull request that touches a high-risk path needs the repository owner's human approval, enforced by `high-risk-path-gate`. What counts as approval is in [Protected rules](ruleset.md). Cut every feature branch from here. The pull request into **qa** comes from the feature branch, not from **dev**. After the feature merges to **qa**, retarget and then delete the remote feature branch, as in [Dev bot](devbot.md).
+- **qa** Protected branch. A pull request is required. A low-risk merge needs 0 required human approvals, green CI, a passing `high-risk-path-gate`, and a clean code review by a reviewing agent or lead. A pull request that touches a high-risk path needs the named approver's human approval, enforced by `high-risk-path-gate`. What counts as approval, and how to set the `HIGH_RISK_APPROVER` repository variable, is in [Protected rules](ruleset.md). Cut every feature branch from here. The pull request into **qa** comes from the feature branch, not from **dev**. After the feature merges to **qa**, retarget and then delete the remote feature branch, as in [Dev bot](devbot.md).
 - **dev** Optional, only if the project needs an integration branch. When it exists, it is unprotected, long-lived, and never deleted ([Dev bot](devbot.md)). Open a pull request from the feature branch into **dev** and merge it for testing. Follow step 8 of [Dev bot](devbot.md).
 
 ## Branch Naming Convention
