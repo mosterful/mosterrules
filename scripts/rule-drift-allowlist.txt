@@ -1,2 +1,9 @@
-# Rules paths whose template/ copy may keep a different version front matter.
-# One rules/ path per line. Blank lines and comments are ignored.
+# Rules paths that are allowed without a matching template/ pair, or whose
+# template/ copy may keep a different version front matter.
+#
+# Format: one rules/ path per line. An optional reason may follow the path
+# after whitespace and a # character. Blank lines are ignored. A line whose
+# first character is # is a comment.
+#
+# Example:
+# rules/example/local.md  # repo-local; no template twin
