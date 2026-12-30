@@ -65,16 +65,60 @@ jobs:
             exit 1
           fi
 
-          env_example='(^|/)\.env\.(example|sample)$'
+          match_path=.github/workflows/high-risk-match.sh
+          if ! git rev-parse --verify --quiet "origin/${BASE_REF}^{commit}" >/dev/null; then
+            echo "FAIL: could not resolve origin/${BASE_REF} after fetch"
+            exit 1
+          fi
+          if ! match_tree="$(git ls-tree "origin/${BASE_REF}" -- "$match_path")"; then
+            echo "FAIL: could not inspect origin/${BASE_REF} for ${match_path}"
+            exit 1
+          fi
+          match_src=""
+          match_tmp=""
+          if [[ -n "$match_tree" ]]; then
+            match_tmp="$(mktemp)"
+            if ! git show "origin/${BASE_REF}:${match_path}" >"$match_tmp"; then
+              echo "FAIL: could not read high-risk match script from origin/${BASE_REF}:${match_path}"
+              rm -f "$match_tmp"
+              exit 1
+            fi
+            match_src="$match_tmp"
+            echo "Using high-risk match script from origin/${BASE_REF}:${match_path}"
+          elif [[ -f "$match_path" ]]; then
+            match_src="$match_path"
+            echo "Using checked-out high-risk match script; origin/${BASE_REF} has no ${match_path} yet"
+          else
+            echo "FAIL: high-risk match script is missing"
+            exit 1
+          fi
+          if [[ ! -s "$match_src" ]]; then
+            echo "FAIL: high-risk match script is empty"
+            [[ -n "$match_tmp" ]] && rm -f "$match_tmp"
+            exit 1
+          fi
+          # shellcheck disable=SC1090
+          if ! source "$match_src"; then
+            echo "FAIL: could not source high-risk match script"
+            [[ -n "$match_tmp" ]] && rm -f "$match_tmp"
+            exit 1
+          fi
+          [[ -n "$match_tmp" ]] && rm -f "$match_tmp"
+          if ! declare -F high_risk_path_match >/dev/null; then
+            echo "FAIL: high-risk match script does not define high_risk_path_match"
+            exit 1
+          fi
 
           consider() {
             local file=$1
+            local rc=0
             [[ -z "$file" ]] && return 0
-            if [[ "$file" =~ $env_example ]]; then
-              return 0
-            fi
-            if [[ "$file" =~ $high_risk ]]; then
+            high_risk_path_match "$file" "$high_risk" || rc=$?
+            if [[ "$rc" -eq 0 ]]; then
               matched+=("$file")
+            elif [[ "$rc" -ne 1 ]]; then
+              echo "FAIL: high-risk path match failed for ${file} (status ${rc})"
+              exit 1
             fi
           }
 
