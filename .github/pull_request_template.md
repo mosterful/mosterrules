@@ -2,7 +2,7 @@
 
 ## Checklist
 
-- [ ] The work is feature work cut from `qa` and targeting `qa`, or a release from `qa` into `master`.
+- [ ] The work is feature work cut from `qa` and targeting `qa`, or a release from `qa` into `main`.
 - [ ] Commits are signed.
 - [ ] `npx @biomejs/biome@2.6.6 check --write .` has been run.
 - [ ] If a rule changed, its front matter `version` and the row in `rules/README.md` follow `rules/versioning/date.md`.
