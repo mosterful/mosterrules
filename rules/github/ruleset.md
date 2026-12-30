@@ -1,7 +1,7 @@
 ---
 name: Protected rules
 description: Two active branch rulesets. Protected rules targets the default branch and needs one approval, code owner review, last-push approval, resolved conversations, signed commits, required CI, and a merge commit. QA rules targets qa with zero required human approvals, code owner review off, last-push approval off, and required CI plus high-risk-path-gate. Each bypass list holds only the repository owner.
-version: v202612.53.2
+version: v202612.53.3
 ---
 
 # Protected rules
