@@ -1,9 +1,9 @@
 ---
 name: Protected rules
-description: Two standard active branch rulesets under Project GIT Flow. Protected rules targets the default branch and needs one approval, code owner review, last-push approval, resolved conversations, signed commits, required CI, and a merge commit. QA rules targets qa with zero required human approvals, code owner review off, last-push approval off, and required CI plus high-risk-path-gate. Under GitHub Flow only Protected rules is created. A merge lock, when allowed, is a separate ruleset. On Protected rules and QA rules, each bypass list holds only the repository owner.
-version: v202612.53.5
+description: Two standard active branch rulesets under Project GIT Flow. Protected rules targets the default branch and needs one approval, code owner review, last-push approval, resolved conversations, signed commits, required CI, and a merge commit. QA rules targets qa with zero required human approvals, code owner review off, last-push approval off, and required CI plus high-risk-path-gate. Under GitHub Flow only Protected rules is created. On Protected rules and QA rules, each bypass list holds only the repository owner.
+version: v202612.53.6
 source: rules/github/ruleset.md
-source_version: v202612.53.5
+source_version: v202612.53.6
 ---
 
 # Protected rules
@@ -247,12 +247,12 @@ A merge lock is allowed only when all of these hold:
 2. The App is the only entry on that ruleset's bypass list, set to **For pull requests only**.
 3. The App is never on the bypass list of a ruleset that holds approvals, checks, or signing, including **Protected rules** and **QA rules**.
 
-[Available rules for rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets#restrict-updates) says that if **Restrict updates** is selected, only users with bypass permissions can push to branches or tags whose name matches the pattern. [Creating rulesets for a repository](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/creating-rulesets-for-a-repository#granting-bypass-permissions-for-your-branch-or-tag-ruleset) says that with **For pull requests only**, the selected actor is required to open a pull request to make changes, and can then choose to bypass any branch protections and merge that pull request. That is why the lock may hold no other rule.
+**Restrict updates** means only actors on the bypass list can push to matching branches. [Available rules for rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets#restrict-updates). **For pull requests only** means the App cannot push directly and must go through a pull request. [Creating rulesets for a repository](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/creating-rulesets-for-a-repository) says you can allow certain users to bypass the rules in the ruleset. Being on this list lets the App past this ruleset's own rules and no others, which is why the lock may hold no other rule.
 
 Everything else stays forbidden, including the App on a classic branch protection bypass list.
 
 This section only describes when a lock is allowed. A bot never creates, changes, or removes a lock without the repository owner's explicit yes.
 
-Why this is allowed: the lock makes the App's merge the only way into the release branch, and the other rulesets still apply to that merge. [About rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets#about-rule-layering) says that if multiple rulesets target the same branch or tag, the rules in each of these rulesets are aggregated, and all rules apply.
+Why this is allowed: the lock makes the App's merge the only way into the release branch. The App's merge still needs every approval, check, and signature the other rulesets require. [About rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets#about-rule-layering) says that if multiple rulesets target the same branch or tag, the rules in each of these rulesets are aggregated, and all rules apply.
 
 Emergency off switch: the owner sets the lock ruleset to **Disabled**, merges by hand with a merge commit, then sets it back to **Active**. [Creating rulesets for a repository](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/creating-rulesets-for-a-repository#using-ruleset-enforcement-statuses) names **Disabled** and **Active**: a **Disabled** ruleset is not enforced, and an **Active** ruleset is enforced.
