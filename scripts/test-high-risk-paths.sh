@@ -83,6 +83,8 @@ expect_match '.env.local'
 expect_match '.env.example.local'
 expect_match '.env.examples'
 expect_match '.github/workflows/high-risk-match.sh'
+expect_match '.github/actionlint.yaml'
+expect_match '.github/actionlint.yml'
 
 expect_no_match '.github/pull_request_template.md'
 expect_no_match 'README.md'
@@ -93,6 +95,8 @@ expect_no_match '.env.sample'
 expect_no_match 'a/.env.example'
 expect_no_match 'auth/.env.example'
 expect_no_match 'scripts/check-rule-drift.sh.md'
+expect_no_match '.github/actionlint.yaml.bak'
+expect_no_match 'docs/actionlint.yaml'
 
 if [[ "$fail" -ne 0 ]]; then
   echo "FAIL: high-risk path regex assertions failed" >&2
