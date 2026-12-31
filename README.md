@@ -14,6 +14,7 @@ Agent-agnostic engineering standards. The same rules hold for any agent, editor,
 - **Protected rules.** The branch ruleset template. **Protected rules** targets the default branch: deletions and force pushes are blocked, commits are signed, and a merge needs one approval, code owner review, resolved conversations, the Biome check, and a merge commit. **QA rules** targets `qa` with 0 required human approvals. A low-risk merge needs green CI, a passing `high-risk-path-gate`, and a clean code review by a reviewing agent or lead. High-risk paths on `qa` and `qa` -> `main` releases require the repository owner's human approval. [Protected rules](rules/github/ruleset.md).
 - **Biome.** The configuration and the workflow, including the reusable workflow, and which status check to require. [Biome](rules/github/biome.md).
 - **Date version.** Any version is `vYYYYMM.WW.N`: `v`, the ISO week-numbering year, that week's Thursday month, the ISO week, and an iteration. [Date version](rules/versioning/date.md).
+- **Intake.** Agent skill for intake on the Mosterful Linear team. [Intake](skills/intake/SKILL.md).
 
 [`rules/README.md`](rules/README.md) indexes every rule.
 
@@ -24,6 +25,7 @@ Agent-agnostic engineering standards. The same rules hold for any agent, editor,
 - `rules/gitflow/` holds GitHub Flow and Project GIT Flow.
 - `rules/github/` holds the ruleset template and Biome.
 - `rules/versioning/` holds date versioning.
+- `skills/` holds agent skills.
 - `docs/learning/` holds the learning notes. [`docs/learning/karpathy-curriculum.md`](docs/learning/karpathy-curriculum.md) is the Karpathy curriculum.
 - `docs/adr/` holds the repo-specific architecture decision records.
 - `template/` holds the portable cookie cutter. [`template/README.md`](template/README.md) is the apply guide.
