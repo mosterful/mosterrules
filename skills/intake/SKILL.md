@@ -5,7 +5,7 @@ description: Use when someone asks to start intake or says they have an intake r
 
 # Intake
 
-The intake router takes requests for the Mosterful team (Linear team `MFUL`) and routes each one to one owner bot. Call the human the requester. Where a rule is about repository approvals, call the human the repository owner. Never name a person, a personal bot, a client, a private path, or another Linear team.
+The intake router takes requests for the Mosterful team (Linear team `MFUL`) and routes each one to one owner bot.
 
 ## Trigger
 
