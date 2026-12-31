@@ -12,7 +12,7 @@ permissions: {}
 jobs:
   high-risk-path-gate:
     if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
+    runs-on: blacksmith-2vcpu-ubuntu-2404
     permissions:
       contents: read
       pull-requests: read
@@ -177,7 +177,7 @@ jobs:
 
   rerun-on-review:
     if: github.event_name == 'pull_request_review' && github.event.pull_request.base.ref == 'qa' && github.event.review.user.login == (vars.HIGH_RISK_APPROVER || 'jlvmoster')
-    runs-on: ubuntu-latest
+    runs-on: blacksmith-2vcpu-ubuntu-2404
     permissions:
       actions: write
       pull-requests: read
