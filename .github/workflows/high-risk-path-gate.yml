@@ -12,13 +12,13 @@ permissions: {}
 jobs:
   high-risk-path-gate:
     if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
+    runs-on: blacksmith-2vcpu-ubuntu-2604
     permissions:
       contents: read
       pull-requests: read
     steps:
       - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses: useblacksmith/checkout@v1 # v7.0.1
         with:
           persist-credentials: false
       - name: Verify owner approval on high-risk paths
@@ -177,7 +177,7 @@ jobs:
 
   rerun-on-review:
     if: github.event_name == 'pull_request_review' && github.event.pull_request.base.ref == 'qa' && github.event.review.user.login == (vars.HIGH_RISK_APPROVER || 'jlvmoster')
-    runs-on: ubuntu-latest
+    runs-on: blacksmith-2vcpu-ubuntu-2604
     permissions:
       actions: write
       pull-requests: read
